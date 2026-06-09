@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Email Reply Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f5f3ef;
+            --surface: #ffffff;
+            --surface-2: #faf9f7;
+            --border: #e8e4de;
+            --border-strong: #d4cfc8;
+            --text: #1a1714;
+            --text-muted: #8a8480;
+            --text-soft: #b5b0aa;
+            --accent: #2563eb;
+            --accent-light: #eff4ff;
+            --accent-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-light: #f0fdf4;
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 56px 20px;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .header-eyebrow {
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--text);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .page-title em {
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 7px 14px;
+            border: 1px solid var(--border-strong);
+            border-radius: 100px;
+            background: var(--surface);
+            transition: color 0.2s, border-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            margin-top: 4px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+            border-color: var(--text-muted);
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+        }
+
+        /* ── Form ── */
+        .form-group { margin-bottom: 28px; }
+        .form-group:last-child { margin-bottom: 0; }
+
+        .form-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.75;
+            padding: 16px 18px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            resize: vertical;
+            min-height: 180px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        textarea::placeholder {
+            color: var(--text-soft);
+            font-style: italic;
+            font-weight: 300;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+            background: var(--surface);
+        }
+
+        /* ── Tone pills ── */
+        .tone-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tone-pill {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.18s;
+            user-select: none;
+        }
+
+        .tone-pill input[type="radio"] { display: none; }
+
+        .tone-pill:has(input:checked) {
+            background: var(--accent-light);
+            border-color: rgba(37,99,235,0.3);
+            color: var(--accent);
+        }
+
+        .tone-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.5;
+            flex-shrink: 0;
+        }
+
+        .tone-pill:has(input:checked) .tone-dot {
+            opacity: 1;
+        }
+
+        /* ── Divider ── */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0 24px;
+        }
+
+        /* ── Submit ── */
+        .btn-primary {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--text);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px 24px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-primary:hover { background: #2e2a25; }
+        .btn-primary:active { transform: scale(0.99); }
+
+        /* spark icon */
+        .spark {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ── Reply output ── */
+        .reply-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+        }
+
+        .reply-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 28px;
+            background: var(--success-light);
+            border-bottom: 1px solid #dcfce7;
+        }
+
+        .reply-header-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .reply-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--success);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .copy-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border-strong);
+            border-radius: 100px;
+            padding: 5px 12px;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .copy-btn:hover {
+            color: var(--text);
+            border-color: var(--text-muted);
+        }
+
+        .reply-body {
+            padding: 32px 36px;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.85;
+            color: #3d3a36;
+        }
+
+        /* ── Footer note ── */
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-soft);
+            padding-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <header class="page-header">
+        <div>
+            <div class="header-eyebrow">AI-Powered</div>
+            <h1 class="page-title">Email Reply<br><em>Assistant</em></h1>
+        </div>
+        <a href="{% url 'history' %}" class="btn-ghost">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            History
+        </a>
+    </header>
+
+    <div class="card">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="email">Customer Email</label>
+                <textarea
+                    id="email"
+                    name="email"
+                    placeholder="Paste the customer's message here…"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Reply Tone</label>
+                <div class="tone-row">
+                    <label class="tone-pill">
+                        <input type="radio" name="tone" value="Professional" checked>
+                        <span class="tone-dot"></span>
+                        Professional
+                    </label>
+                    <label class="tone-pill">
+                        <input type="radio" name="tone" value="Friendly">
+                        <span class="tone-dot"></span>
+                        Friendly
+                    </label>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <button type="submit" class="btn-primary">
+                <svg class="spark" viewBox="0 0 24 24">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                Generate Reply
+            </button>
+        </form>
+    </div>
+
+    {% if generated_reply %}
+    <div class="reply-card">
+        <div class="reply-header">
+            <div class="reply-header-left">
+                <div class="status-dot"></div>
+                <span class="reply-badge">Reply Ready</span>
+            </div>
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(document.querySelector('.reply-body').innerText)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                Copy
+            </button>
+        </div>
+        <div class="reply-body">{{ generated_reply }}</div>
+    </div>
+    {% endif %}
+
+    <p class="footer-note">Replies are AI-generated — review before sending.</p>
+
+</div>
+
+</body>
+</html>
